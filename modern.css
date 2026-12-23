@@ -64,7 +64,8 @@ html:not(.ready).modern #mTitle .acts{display:none}html:not(.ready).modern #view
 #mPause{position:absolute;left:var(--sl);top:var(--st)}
 #mBag{position:absolute;left:var(--sl);top:calc(var(--st) + 60px);display:grid;gap:5px}
 #mBag span,.tally span{display:flex;align-items:center;gap:3px;min-width:68px;padding:1px 12px 1px 4px;border-radius:99px;background:#ffffffe0;font:400 20px/1 var(--big);color:var(--ink)}#mBag b,.tally b{font-weight:400}
-#mMap{position:absolute;right:var(--sr);top:var(--st);width:132px;height:132px;filter:drop-shadow(0 5px 10px #0b1b3a44)}
+#mMap{position:absolute;right:var(--sr);top:var(--st);width:var(--map);height:var(--map);filter:drop-shadow(0 5px 10px #0b1b3a44)}#mHud{--map:148px;--mt:var(--st)}
+#mTag{position:absolute;right:calc(var(--sr) + var(--map) - 14px);top:calc(var(--mt) + var(--map) - 30px);padding:4px 11px;border-radius:99px;background:#c21f3a;color:#fff;font-weight:900;font-size:14px;line-height:1.2;white-space:nowrap;box-shadow:0 3px 8px #0b1b3a44}
 #mPow{position:absolute;top:calc(var(--st) + 98px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:6px 18px 6px 6px;border-radius:99px;background:#fffffff0;animation:drop .3s}
 #mPow canvas{width:42px;height:42px;border-radius:50%;background:var(--b)}#mPow b{font:400 19px/1 var(--big);white-space:nowrap}#mPow i{display:block;height:8px;margin-top:4px;border-radius:9px;background:#d5deea;overflow:hidden}#mPow u{display:block;height:100%;border-radius:9px;background:var(--d,#0f8f3a);background:var(--c);transform-origin:0 0}
 #mBar{position:absolute;bottom:var(--sb);left:50%;transform:translateX(-50%);display:flex;gap:10px}
@@ -112,7 +113,7 @@ html:not(.ready).modern #mTitle .acts{display:none}html:not(.ready).modern #view
 .modern.port #mTitle p{margin-bottom:auto}.modern.port #mTitle .acts{flex-direction:column;width:min(320px,100%)}
 .modern.port .cards{gap:12px}.modern.port #mStory{align-items:flex-end;padding:0!important}.modern.port #mStory .sheet{width:100%;border-radius:28px 28px 0 0;padding-bottom:calc(var(--sb) + 6px);max-height:78%;gap:10px;padding-top:18px}
 .modern.port #mEnd{align-items:flex-end;justify-content:center;padding:0 10px var(--sb)}
-.modern.port #mBoard{width:min(370px,calc(100vw - 20px))}.modern.port #mPause{top:calc(var(--st) + 98px)}.modern.port #mBag{top:calc(var(--st) + 156px)}.modern.port #mMap{top:calc(var(--st) + 98px);width:108px;height:108px}.modern.port #mWord{top:31%}
+.modern.port #mBoard{width:min(370px,calc(100vw - 20px))}.modern.port #mPause{top:calc(var(--st) + 98px)}.modern.port #mBag{top:calc(var(--st) + 156px)}.modern.port #mHud{--map:124px;--mt:calc(var(--st) + 98px)}.modern.port #mMap{top:var(--mt)}.modern.port #mWord{top:31%}
 /* phones on their side */
 @media(max-height:480px){
 .modern #mWord{top:32%}.modern #mPow{top:auto;bottom:var(--sb);animation:none}
@@ -120,7 +121,7 @@ html:not(.ready).modern #mTitle .acts{display:none}html:not(.ready).modern #view
 .modern #mPlayer h2{font-size:32px;margin-top:2px}.modern .cards button{padding:9px 8px 14px}.modern .cards b{font-size:27px}.modern #mPlayer .cards{width:min(520px,100%)}.modern #mPlayer .cards span{display:none}.modern #mBack{position:absolute;left:var(--sl);top:var(--st);margin:0}
 .modern .sheet{gap:7px;padding:14px 20px}.modern .sheet h2{font-size:27px}#mStory .sheet{width:min(470px,58vw)}#mHowText{display:none}#mStory .sheet{gap:5px;padding:10px 18px 14px}#mStory .cta,#mStory .alt{min-height:48px}#mStory i{width:36px;height:36px}#mStory ol{gap:6px}
 .modern #mEnd h2{font-size:32px}.duel canvas{width:46px;height:46px}.duel b{font-size:32px}.duel div{grid-template-columns:auto auto;column-gap:8px;align-items:center}.duel canvas{grid-row:span 2}
-#mBoard{width:350px}#mMap{width:104px;height:104px}#mBag{gap:3px}#mBag canvas[data-pic]{width:28px;height:28px}
+#mBoard{width:350px}.modern #mHud{--map:114px}#mBag{gap:3px}#mBag canvas[data-pic]{width:28px;height:28px}
 .modern #bSmash{bottom:calc(var(--sb) + 116px);width:80px;height:80px}.modern #bSuck{width:98px;height:98px}
 .modern #paused .menu{grid-template-columns:1fr 1fr}.modern #helpModern{gap:8px;padding:14px 24px}#helpModern dl{gap:6px 16px}.modern .menu h2{font-size:27px}}
 @media(prefers-reduced-motion:reduce){.bump,#mWord.on,#mEnd .sheet,#mClock.low b{animation:none!important}}

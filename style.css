@@ -7,7 +7,7 @@ img{-webkit-user-drag:none;pointer-events:none}
 #view{position:fixed;inset:0;width:100%;height:100%;display:block}
 #hud{position:fixed;inset:0;pointer-events:none;--s:1}
 #hud button{pointer-events:auto}
-#top,#left,#right,#radar{position:absolute;zoom:var(--s)}
+#top,#left,#right,#radar,#rTag{position:absolute;zoom:var(--s)}
 #top{left:50%;top:0;width:543px;height:50px;margin-left:-271px;background:url(ui/top2.png);font-size:28px;text-shadow:0 2px 3px #000}
 #top span{position:absolute;top:6px;white-space:nowrap}#tFedor{left:60px}#tTime{left:280px}#tBedros{right:52px}
 #left{left:0;bottom:0;width:198px;height:154px;background:url(ui/left.png);font-size:26px;text-shadow:0 2px 3px #000}
@@ -16,18 +16,21 @@ img{-webkit-user-drag:none;pointer-events:none}
 #right button{position:absolute;left:20px;width:172px;height:42px;text-align:left;display:flex;align-items:center;gap:10px;color:#1a0c00;white-space:nowrap}
 #wGun{top:7px}#wMal{top:52px}#wPow{top:97px}
 #ptr{position:absolute;left:4px;top:65px}
-#radar{right:16px;top:16px;width:128px;height:128px}
+#radar{right:16px;top:16px;width:160px;height:160px}
+#rTag{right:172px;top:140px;font-size:22px;white-space:nowrap;text-shadow:0 2px 3px #000,0 0 6px #000}
 #info{position:absolute;right:210px;bottom:20px}
 #word{position:absolute;left:0;right:0;top:24%;text-align:center;font:700 clamp(36px,9vmin,80px)/1 Jokerman,Chalkduster,"Marker Felt","Comic Sans MS",fantasy;color:#ffe23a;text-shadow:0 4px 0 #7a2b00,0 0 18px #000;opacity:0}
 #word.on{opacity:1}
 #pauseBtn{position:absolute;left:12px;top:12px;width:44px;height:44px;border-radius:50%;background:#0007;border:2px solid #fff8;font-weight:700;display:none}
 .touch #pauseBtn{display:block}
 .touch #left{bottom:auto;top:calc(64px / var(--s))}
-.touch #right{bottom:auto;top:calc(16px + 136px)}
-.touch #radar{right:8px;top:12px}
+.touch #right{bottom:auto;top:190px}
+.touch #radar{right:8px;top:10px;width:176px;height:176px}
+.touch #rTag{right:180px;top:152px;font-size:25px}
 .touch.port #top{top:calc(4px / var(--s));left:calc(50% + 24px / var(--s))}
 .touch.port #radar{top:calc(60px / var(--s))}
-.touch.port #right{top:calc(60px / var(--s) + 136px)}
+.touch.port #rTag{top:calc(60px / var(--s) + 142px)}
+.touch.port #right{top:calc(60px / var(--s) + 180px)}
 #touch{position:fixed;inset:0;pointer-events:none}
 #touch button{position:absolute;pointer-events:auto;border-radius:50%;border:3px solid #fff;font-weight:700;text-shadow:0 1px 3px #000}
 #bSuck{right:22px;bottom:26px;width:96px;height:96px;background:#c4471dcc;font-size:19px}
