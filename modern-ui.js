@@ -1,5 +1,6 @@
 // Menus, in-game display and result card of the Modern look. It reads the game's state and never changes the rules.
 import { icon, ORB } from './modern.js';
+import { rivalMark, rivalTag } from './radar.js';
 const $ = id => document.getElementById(id), TAU = Math.PI * 2, RAD = Math.PI / 180;
 const NAME = { 1: 'Fedor', 2: 'Bedros' }, FACE = { 1: 'fox', 2: 'blackfox' }, HENS = ['white', 'red', 'gold', 'black'], DOT = { white: '#ffffff', red: '#ff6a3a', gold: '#ffd02e', black: '#5b4a86' };
 export function createModernUI({ M, POWER, ROOM, isTouch, camera, vec }) {
@@ -8,7 +9,7 @@ export function createModernUI({ M, POWER, ROOM, isTouch, camera, vec }) {
   for (const c of document.querySelectorAll('canvas[data-pic]')) paint(c, c.dataset.pic, c.dataset.bg);
   const shown = {}, put = (id, v) => { if (shown[id] === v) return false; shown[id] = v; $(id).textContent = v; return true; };
   const bump = e => { e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); };
-  const map = $('mMap'), mc = map.getContext('2d'), ring = $('mRing'), LEN = 2 * Math.PI * 27; ring.style.strokeDasharray = LEN;
+  const map = $('mMap'), mc = map.getContext('2d'), ring = $('mRing'), LEN = 2 * Math.PI * 27; ring.style.strokeDasharray = LEN; mc.scale(2, 2); // drawn as 240 x 240, twice as sharp
   const pops = []; let mode = 1, power = 0, ghost = 0;
   function pop(p, text, cls) { if (pops.length > 14) pops.shift().e.remove(); const e = document.createElement('span'); e.textContent = text; e.className = cls; $('mPops').append(e); pops.push({ e, x: p.x, y: p.y, z: p.z + 40 + M.height(p.x, p.y) * 0, t: 0 }); }
   const fly = (kind, p) => { // the caught chicken flies to its counter
@@ -39,8 +40,10 @@ export function createModernUI({ M, POWER, ROOM, isTouch, camera, vec }) {
       x.fillStyle = '#6fc84bdd'; x.beginPath(); for (const [X, Y] of [[ROOM.x0, ROOM.y0], [ROOM.x1, ROOM.y0], [ROOM.x1, ROOM.y1], [ROOM.x0, ROOM.y1]]) x.lineTo(...at(X, Y)); x.closePath(); x.fill();
       const dot = (q, col, r, edge) => { const [X, Y] = at(q.x, q.y); x.beginPath(); x.arc(X, Y, r, 0, TAU); x.fillStyle = col; x.fill(); if (edge) { x.lineWidth = 3; x.strokeStyle = edge; x.stroke(); } };
       x.fillStyle = '#8a5423'; for (const q of S.crates) if (!q.going) { const [X, Y] = at(q.position.x, q.position.y); x.fillRect(X - 5, Y - 5, 10, 10); } for (const t of S.trees) dot(t.position, '#2f8a3c', 9); for (const o of S.orbs) dot(o.position, ORB[o.type].c, 6, '#fff'); for (const q of S.chix) if (q.mode === 'walk') dot(q.position, DOT[q.kind], 5.5, '#1a2b20');
-      if (S.rival?.visible) dot(S.rival.position, mode === 1 ? '#4b4f78' : '#ff7a1f', 9, '#fff'); x.save(); x.translate(h, h); x.rotate(-(S.me.pan - cam.pan) * RAD); x.fillStyle = '#fff'; x.strokeStyle = '#12332a'; x.lineWidth = 3; x.beginPath(); x.moveTo(0, -14); x.lineTo(10, 10); x.lineTo(0, 5); x.lineTo(-10, 10); x.closePath(); x.stroke(); x.fill(); x.restore(); x.restore();
+      x.save(); x.translate(h, h); x.rotate(-(S.me.pan - cam.pan) * RAD); x.fillStyle = '#fff'; x.strokeStyle = '#12332a'; x.lineWidth = 3; x.beginPath(); x.moveTo(0, -14); x.lineTo(10, 10); x.lineTo(0, 5); x.lineTo(-10, 10); x.closePath(); x.stroke(); x.fill(); x.restore(); x.restore();
       x.lineWidth = 6; x.strokeStyle = '#fff'; x.beginPath(); x.arc(h, h, R, 0, TAU); x.stroke();
+      put('mTag', rivalTag(S, NAME[3 - mode]));
+      if (S.rival?.visible) { const [X, Y] = at(S.rival.position.x, S.rival.position.y); rivalMark(x, { h, R, r: 27, X, Y, face: w => x.drawImage(pic(FACE[3 - mode], mode === 1 ? '#c9cdf2' : '#ffd9a6'), -w / 2, -w / 2, w, w) }); }
     },
     end(S, high, at) {
       const win = S.total > S.cpu, tie = S.total === S.cpu; $('mEnd').classList.toggle('lose', !win); $('mEndTitle').textContent = win ? 'You win!' : tie ? 'So close!' : NAME[3 - mode] + ' wins'; $('mEndSub').textContent = win ? `${S.total - S.cpu} ahead of ${NAME[3 - mode]}` : tie ? 'A tie goes to your rival' : `${S.cpu - S.total} behind. Try again?`;

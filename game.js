@@ -3,6 +3,7 @@
 import * as THREE from './lib/three.module.js';
 import { createModern } from './modern.js';
 import { createModernUI } from './modern-ui.js';
+import { rivalMark, rivalTag } from './radar.js';
 const $ = id => document.getElementById(id), rnd = n => Math.random() * n, int = Math.trunc;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), RAD = Math.PI / 180;
 const TICKS = 16, TAU = Math.PI * 2;
@@ -431,7 +432,8 @@ function light(p) { // the sun follows in whole shadow pixels, so that still sha
 }
 
 /* ---------- heads-up display ---------- */
-const rc = $('radar').getContext('2d'), rImg = new Image(); rImg.src = 'ui/radar.png';
+const rc = $('radar').getContext('2d'), rImg = new Image(); rImg.src = 'ui/radar.png'; rc.scale(2, 2); // drawn as 256 x 256, twice as sharp
+const HEAD = { 1: [24, 401, 76], 2: [28, 316, 78] }; // the rival's head in WinnerScn.png [x, y, size], by who you play
 const warm = ['WinnerScn', 'LoserScn', 'HighScoreScn', 'exit', 'restart', ...Object.values(POWER).flatMap(p => [p.icon, p.info])].map(n => { const i = new Image(); i.src = `ui/${n}.png`; return i; }); // no pop-in later
 window.TFwarm = warm; const shown = {};
 const put = (id, v) => { if (shown[id] !== v) { shown[id] = v; $(id).textContent = v; } };
@@ -444,7 +446,9 @@ function hud() {
   rc.clearRect(0, 0, 256, 256); if (rImg.complete && rImg.width) rc.drawImage(rImg, 0, 0, 256, 256);
   const p = S.me.position, c = Math.cos((90 - cam.pan) * RAD), s = Math.sin((90 - cam.pan) * RAD);
   const dot = (q, col, r) => { let x = (q.x - p.x) / 9, y = (q.y - p.y) / 9; const X = x * c - y * s, Y = x * s + y * c; if (Math.hypot(X, Y) < 118) { rc.fillStyle = col; rc.beginPath(); rc.arc(128 + X, 128 - Y, r, 0, TAU); rc.fill(); } };
-  for (const k of S.chix) if (k.mode === 'walk') dot(k.position, '#ff2a1a', 5); if (S.rival?.visible) dot(S.rival.position, '#b4965f', 7); dot(p, '#60e060', 6);
+  for (const k of S.chix) if (k.mode === 'walk') dot(k.position, '#ff2a1a', 5); dot(p, '#60e060', 6);
+  put('rTag', rivalTag(S, mode === 1 ? 'Bedros' : 'Fedor'));
+  if (S.rival?.visible) { const q = S.rival.position, x = (q.x - p.x) / 9, y = (q.y - p.y) / 9, [a, b, w] = HEAD[mode]; rivalMark(rc, { h: 128, R: 126, r: 27, X: 128 + x * c - y * s, Y: 128 - x * s - y * c, face: n => rc.drawImage(warm[0], a, b, w, w, -n / 2, -n / 2, n, n) }); }
 }
 
 /* ---------- screens ---------- */

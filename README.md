@@ -16,6 +16,7 @@ GitHub Pages serves the root folder of the `main` branch. Anything merged into `
 
 - `game.js`: all rules, ported from the original .wdl scripts. Units are the original ones; 1 tick = 1/16 s.
 - `modern.js`, `modern-ui.js`, `modern.css`: the Modern look (3D scene, menus, in-game display). It draws from the same game state, so both looks share every rule. The choice is saved per browser.
+- `radar.js`: the rival's face, edge arrow and distance on the radar, used by both looks.
 - `style.css`, `ui/`, `audio/`: the Classic look, with the original panels and sounds converted to png, jpg and mp3.
 - `assets/models-data.json`, `assets/models.json`: fox, chicken, crate, tree, orb and terrain converted from the original .mdl and .hmp files.
 - `tools/`: the Python scripts that did that conversion, kept for reference. They read the files in `original/`, and their paths need changing first.
