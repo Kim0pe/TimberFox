@@ -1,0 +1,67 @@
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:#000;color:#fff;font:16px/1.4 Arial,Helvetica,sans-serif;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:none}
+button:focus-visible{outline:3px solid #ffe23a;outline-offset:2px}
+img{-webkit-user-drag:none;pointer-events:none}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;inset:0;pointer-events:none;--s:1}
+#hud button{pointer-events:auto}
+#top,#left,#right,#radar{position:absolute;zoom:var(--s)}
+#top{left:50%;top:0;width:543px;height:50px;margin-left:-271px;background:url(ui/top2.png);font-size:28px;text-shadow:0 2px 3px #000}
+#top span{position:absolute;top:6px;white-space:nowrap}#tFedor{left:60px}#tTime{left:280px}#tBedros{right:52px}
+#left{left:0;bottom:0;width:198px;height:154px;background:url(ui/left.png);font-size:26px;text-shadow:0 2px 3px #000}
+#left span{position:absolute;left:60px}#nW{top:14px}#nR{top:46px}#nG{top:78px}#nB{top:110px}
+#right{right:0;bottom:0;width:198px;height:154px;background:url(ui/right.png);font-size:19px}
+#right button{position:absolute;left:20px;width:172px;height:42px;text-align:left;display:flex;align-items:center;gap:10px;color:#1a0c00;white-space:nowrap}
+#wGun{top:7px}#wMal{top:52px}#wPow{top:97px}
+#ptr{position:absolute;left:4px;top:65px}
+#radar{right:16px;top:16px;width:128px;height:128px}
+#info{position:absolute;right:210px;bottom:20px}
+#word{position:absolute;left:0;right:0;top:24%;text-align:center;font:700 clamp(36px,9vmin,80px)/1 Jokerman,Chalkduster,"Marker Felt","Comic Sans MS",fantasy;color:#ffe23a;text-shadow:0 4px 0 #7a2b00,0 0 18px #000;opacity:0}
+#word.on{opacity:1}
+#pauseBtn{position:absolute;left:12px;top:12px;width:44px;height:44px;border-radius:50%;background:#0007;border:2px solid #fff8;font-weight:700;display:none}
+.touch #pauseBtn{display:block}
+.touch #left{bottom:auto;top:calc(64px / var(--s))}
+.touch #right{bottom:auto;top:calc(16px + 136px)}
+.touch #radar{right:8px;top:12px}
+.touch.port #top{top:calc(4px / var(--s));left:calc(50% + 24px / var(--s))}
+.touch.port #radar{top:calc(60px / var(--s))}
+.touch.port #right{top:calc(60px / var(--s) + 136px)}
+#touch{position:fixed;inset:0;pointer-events:none}
+#touch button{position:absolute;pointer-events:auto;border-radius:50%;border:3px solid #fff;font-weight:700;text-shadow:0 1px 3px #000}
+#bSuck{right:22px;bottom:26px;width:96px;height:96px;background:#c4471dcc;font-size:19px}
+#bShoot{right:128px;bottom:26px;width:72px;height:72px;background:#2a5fa8cc}
+#bSmash{right:124px;bottom:108px;width:84px;height:84px;background:#8a5a12cc;font-size:17px}
+#touch button.sel{border-color:#ffe23a}
+#touch button.dn{transform:scale(.92);filter:brightness(1.35)}
+#stick{position:absolute;left:28px;bottom:28px;width:120px;height:120px;border-radius:50%;background:#0004;border:3px solid #fff8}
+#stick i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#fffb}
+.over{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0006;z-index:5}
+#help{z-index:9;background:#000a;cursor:pointer}
+.menu{background:linear-gradient(#e38a1e,#b85a10);border:4px solid #ffcf6b;border-radius:14px;padding:22px 28px;display:grid;gap:10px;color:#1a0c00;max-width:min(92vw,460px);max-height:94vh;overflow:auto;box-shadow:0 10px 40px #000}
+.menu h2{text-align:center;font:700 32px/1 Jokerman,Chalkduster,"Marker Felt","Comic Sans MS",fantasy;color:#fff;text-shadow:0 2px 0 #7a2b00}
+.menu button{min-height:46px;min-width:220px;border-radius:9px;background:#5a2606;color:#fff;font-weight:700}
+.menu button:hover{background:#7d380c}
+#helpKeys{text-align:center}#helpKeys img{max-width:94vw;max-height:80vh}
+#helpKeys,.touch #helpTouch{display:block}#helpTouch,.touch #helpKeys{display:none}.touch #helpTouch p{margin-top:9px}
+#screens{position:fixed;inset:0;background:#000;overflow:hidden;z-index:3}
+.stage{position:absolute;left:50%;top:50%;width:1024px;height:800px;transform-origin:0 0}
+.stage .bg{position:absolute;inset:0}
+.pic{position:absolute}.pic img{display:block}.pic img+img{position:absolute;inset:0;opacity:0}.pic:hover img+img,.pic:focus-visible img+img{opacity:1}
+.pic.one:hover{filter:brightness(1.2)}
+#sTitle.wait .pic{visibility:hidden}#sTitle:not(.wait) #load{display:none}
+#load{position:absolute;left:0;right:0;top:500px;text-align:center;font-size:30px}
+#sStory{cursor:pointer}
+#sStoryText{position:absolute;inset:0;overflow:auto;touch-action:pan-y;padding:18px max(18px,8vw) 30px;background:linear-gradient(#74b9f2,#a9d8fb 48%,#6cc75c 52%,#4f9a4c);color:#06140a;font-size:16px}
+#sStoryText p,#sStoryText ul,#sStoryText h3{margin-bottom:11px}.pts{display:flex;flex-wrap:wrap;gap:8px 18px}.pts span{display:flex;align-items:center;gap:6px}
+#again{display:flex;gap:40px;zoom:var(--c)}#again .pic{position:relative}
+.card{position:relative;width:432px;height:504px;zoom:var(--c);cursor:pointer;background:url(ui/WinnerScn.png);text-shadow:0 2px 3px #000}
+.card.lose{background-image:url(ui/LoserScn.png)}#high{background-image:url(ui/HighScoreScn.png)}
+.card span{position:absolute;left:115px;font-size:27px;white-space:nowrap}.card .big{font-size:33px}
+#high span{left:335px;font-size:34px;font-weight:700}#high .new{color:#ffe23a}
+#word small{display:block;font-size:.42em;margin-top:.4em;color:#fff}
+#touch #bShoot.empty{opacity:.6}
+.touch.port #word{top:40%}
+@media(max-height:430px){#paused .menu{grid-template-columns:1fr 1fr;max-width:94vw;padding:14px 20px}#paused h2,#paused #pQuit{grid-column:1/-1}#paused button{min-width:190px}}
+@media(max-height:430px){#helpTouch{font-size:14px;padding:12px 22px;gap:4px}.touch #helpTouch p{margin-top:5px}}
