@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TimberFox</title>
+<meta name="claude:search" content="TimberFox, a 3D chicken-catching action game played in the browser. You steer a fox around a walled meadow, smash crates with a mallet, vacuum up the chickens and outscore the rival black fox before 200 seconds run out. Choose the Classic look or a smoother Modern one. Works with keyboard and mouse or touch. Web version of a 2008 3D GameStudio game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="modern.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<div id="hud" hidden>
+  <div id="top"><span id="tFedor">0 pt</span><span id="tTime">200 s</span><span id="tBedros">0 pt</span></div>
+  <canvas id="radar" width="256" height="256"></canvas>
+  <div id="left"><span id="nW">0 White</span><span id="nR">0 Red</span><span id="nG">0 Gold</span><span id="nB">0 Black</span></div>
+  <div id="right">
+    <img id="ptr" src="ui/wpn_select_arrow.png" alt="">
+    <button id="wGun" data-info="el_sucka"><img src="ui/BigOn.png" alt="">Big Sucker</button>
+    <button id="wMal" data-info="el_basher"><img src="ui/mallOn.png" alt="">Mallet</button>
+    <button id="wPow" data-info="noPwr" tabindex="-1"><img id="powIcon" src="ui/noneOn.png" alt=""><span id="powName">No Power Up</span></button>
+  </div>
+  <img id="info" alt="" hidden>
+  <div id="word"></div>
+  <button id="pauseBtn" aria-label="Pause">II</button>
+</div>
+
+<div id="touch" hidden>
+  <div id="stick"><i></i></div>
+  <button id="bShoot"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg><span>Shoot</span></button>
+  <button id="bSmash"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="8" rx="2.500"/><path d="M12 11v10"/></svg><span>Smash</span></button>
+  <button id="bSuck"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h7l9-5v16l-9-5H4z"/><path d="M4 9v6M1.6 10.500v3" /></svg><span>Suck</span></button>
+</div>
+
+<div id="paused" class="over" hidden><div class="menu">
+  <h2>Paused</h2>
+  <button id="pResume">Resume</button><button id="pHelp">Show Controls</button><button id="pSound">Sound: on</button><button id="pSuction">Sucking effect: on</button><button id="pQuit">Quit game</button>
+</div></div>
+
+<div id="screens">
+  <div id="sTitle" class="stage"><img class="bg" src="ui/start.jpg" alt="TimberFox">
+    <button class="pic" id="bStart" style="left:371px;top:477px" aria-label="Start Game"><img src="ui/startgame.png" alt=""><img src="ui/startgame_over.png" alt=""></button>
+    <button class="pic" id="bCtl" style="left:371px;top:548px" aria-label="Show Controls"><img src="ui/showcontrol.png" alt=""><img src="ui/showcontrol_over.png" alt=""></button>
+    <p id="load">Loading…</p>
+  </div>
+  <div id="sPlayer" class="stage" hidden><img class="bg" src="ui/startup.jpg" alt="Choose your player">
+    <button class="pic one" id="bP1" style="left:214px;top:337px" aria-label="Player 1, Fedor"><img src="ui/player_1_button.png" alt=""></button>
+    <button class="pic one" id="bP2" style="left:652px;top:337px" aria-label="Player 2, Bedros"><img src="ui/player_2_button.png" alt=""></button>
+  </div>
+  <div id="sStory" class="stage" hidden><img class="bg" src="ui/story.jpg" alt="The story of Foxville. Click anywhere to continue."></div>
+  <div id="sStoryText" hidden>
+    <p>In the magical world of Naruin, there exists a small and ordinary town known as Foxville, where foxes lived peacefully. The harvest had always been abundant in Foxville and the villages never had to go hungry. Run by the kind Mayor Icarus, the town prospered by engaging in trading activities with its neighbouring town, Chixland.</p>
+    <p>However, one day an unexpected drought hit the town of Foxville and destroyed all of the crops. The land was ruined, food became scarce and the villages began to starve, so they decided to seek the Mayor for help. As he had to cater to the needs of the villagers, he handed over the task of finding food to his two sons, Fedor and Bedros.</p>
+    <p>Sly and cunning by nature, the elder son, Bedros, masterminded a plan to invade the town of Chixland and capture the chickens as food for the villagers of Foxville. On the other hand, Fedor, who is kind and upright by nature, was against the idea and tried to persuade Bedros, but to no avail. Having left with no choice, Fedor took up arms and pursued Bedros all the way to Chixland.</p>
+    <p>War ensued between good and evil, the fight for righteous now begins.</p>
+    <h3>Objectives</h3>
+    <ul><li>Release the chickens from the crates by using the mallet</li><li>Suck the chickens to gain points</li><li>Stop <span class="foe">Bedros</span> from collecting chickens by shooting at him</li><li>Collect power-ups to assist you</li></ul>
+    <p class="pts"><span><img src="ui/chick0.png" alt="White"> 1 point</span><span><img src="ui/chick1.png" alt="Red"> 3 points</span><span><img src="ui/chick2.png" alt="Gold"> 10 points</span><span><img src="ui/chick3.png" alt="Black"> −10 points</span></p>
+    <p>You lose if <span class="foe">Bedros</span> has a higher score. Beware!! <span class="foe">Bedros</span> have set up some booby traps for you!! Not all crates are real!!</p>
+    <p><b>Tap or click anywhere to continue</b></p>
+  </div>
+</div>
+
+
+<!-- Classic or Modern, chosen before the player -->
+<div id="look" role="radiogroup" aria-label="Look of the game" hidden>
+  <button role="radio" id="lkClassic" aria-checked="false">Classic</button><button role="radio" id="lkModern" aria-checked="false">Modern</button>
+</div>
+
+<!-- Modern look: in-game display -->
+<div id="mHud" hidden>
+  <button id="mPause" class="round" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
+  <div id="mBoard">
+    <div class="side"><canvas id="mFaceMe"></canvas><div><small>You</small><b id="mMe">0</b></div></div>
+    <div id="mClock"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27"/><circle id="mRing" cx="32" cy="32" r="27"/></svg><b id="mTime">200</b></div>
+    <div class="side him"><div><small id="mHimName">Bedros</small><b id="mHim">0</b></div><canvas id="mFaceHim"></canvas></div>
+    <div id="mLead"><i></i></div>
+  </div>
+  <div id="mBag"><span id="mBag_white"><canvas data-pic="white" data-bg="#d8ecff" width="160" height="160"></canvas><b id="mN_white">0</b></span><span id="mBag_red"><canvas data-pic="red" data-bg="#d8ecff" width="160" height="160"></canvas><b id="mN_red">0</b></span><span id="mBag_gold"><canvas data-pic="gold" data-bg="#d8ecff" width="160" height="160"></canvas><b id="mN_gold">0</b></span><span id="mBag_black"><canvas data-pic="black" data-bg="#d8ecff" width="160" height="160"></canvas><b id="mN_black">0</b></span></div>
+  <canvas id="mMap" width="240" height="240"></canvas>
+  <div id="mPow" hidden><canvas id="mPowIcon" width="96" height="96"></canvas><div><b id="mPowName"></b><i><u id="mPowBar"></u></i></div></div>
+  <div id="mBar"><button id="mGun"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h7l9-5v16l-9-5H4z"/><path d="M4 9v6M1.6 10.500v3" /></svg><span>Suck</span><kbd>1</kbd></button><button id="mMal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="8" rx="2.500"/><path d="M12 11v10"/></svg><span>Smash</span><kbd>2</kbd></button><button id="mShot" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg><span>Shoot</span><kbd>Right click</kbd></button></div>
+  <div id="mPops"></div>
+  <div id="mWord"></div>
+</div>
+
+<!-- Modern look: menus over the live 3D scene -->
+<div id="mScreens" hidden>
+  <section id="mTitle"><h1 class="logo"><span>Timber</span><span>Fox</span></h1><p>Catch more chickens than your rival</p><p id="mLoad">Loading…</p>
+    <div class="acts"><button id="mPlay" class="cta">Play</button><button id="mHelp" class="alt">How to play</button></div></section>
+  <section id="mPlayer"><h2>Choose your fox</h2>
+    <div class="cards"><button id="mP1"><small>Player 1</small><b>Fedor</b><span>Kind and upright</span></button><button id="mP2"><small>Player 2</small><b>Bedros</b><span>Sly and cunning</span></button></div><button id="mBack" class="link">Back</button></section>
+  <section id="mStory"><div class="sheet"><h2 id="mHowTitle">You are Fedor</h2><p id="mHowText"></p>
+    <ol><li><i class="a1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="8" rx="2.500"/><path d="M12 11v10"/></svg></i><span><b>Smash</b> crates to free the chickens</span></li><li><i class="a2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h7l9-5v16l-9-5H4z"/><path d="M4 9v6M1.6 10.500v3" /></svg></i><span><b>Suck</b> them up to score</span></li><li><i class="a3"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></i><span><b>Shoot</b> <span class="mFoe">Bedros</span> to take 30 points off him. Each shot costs you 1</span></li></ol>
+    <div class="worth"><span><canvas data-pic="white" data-bg="#d8ecff"></canvas>1</span><span><canvas data-pic="red" data-bg="#d8ecff"></canvas>3</span><span><canvas data-pic="gold" data-bg="#d8ecff"></canvas>10</span><span class="bad"><canvas data-pic="black" data-bg="#d8ecff"></canvas>−10</span></div>
+    <p class="note">Watch out: some crates are booby traps.</p>
+    <div class="acts"><button id="mBack2" class="alt">Back</button><button id="mGo" class="cta">Start</button></div></div></section>
+</div>
+<div id="mEnd" hidden><div class="sheet"><h2 id="mEndTitle"></h2><p id="mEndSub"></p>
+  <div class="duel"><div><canvas id="mEndMe"></canvas><small>You</small><b id="mEndMeN">0</b></div><i>vs</i><div><canvas id="mEndHim"></canvas><small id="mEndHimName"></small><b id="mEndHimN">0</b></div></div>
+  <div class="tally"><span id="mTally_white"><canvas data-pic="white" data-bg="#d8ecff" width="160" height="160"></canvas><b id="mE_white">0</b></span><span id="mTally_red"><canvas data-pic="red" data-bg="#d8ecff" width="160" height="160"></canvas><b id="mE_red">0</b></span><span id="mTally_gold"><canvas data-pic="gold" data-bg="#d8ecff" width="160" height="160"></canvas><b id="mE_gold">0</b></span><span id="mTally_black"><canvas data-pic="black" data-bg="#d8ecff" width="160" height="160"></canvas><b id="mE_black">0</b></span></div>
+  <div class="best"><small>Best scores</small><ol id="mBest"></ol></div>
+  <div class="acts"><button id="mAgain" class="cta">Play again</button><button id="mMenu" class="alt">Menu</button></div></div></div>
+
+<div id="help" class="over" hidden>
+  <div id="helpModern" class="menu"><h2>How to play</h2>
+    <dl class="t"><dt>Move</dt><dd>Drag on the left side. Push far to run</dd><dt>Look</dt><dd>Drag on the right side</dd><dt>Smash</dt><dd>Tap next to a crate</dd><dt>Suck</dt><dd>Hold to catch chickens</dd><dt>Shoot</dt><dd>Tap to hit your rival. Costs 1 point</dd></dl>
+    <dl class="k"><dt>Move</dt><dd>W A S D, with Shift to run</dd><dt>Look</dt><dd>Mouse, or left and right arrows</dd><dt>Suck</dt><dd>Press 1, then hold left click</dd><dt>Smash</dt><dd>Press 2, then left click</dd><dt>Shoot</dt><dd>Right click. Costs 1 point</dd><dt>Pause</dt><dd>Space</dd></dl>
+    <button class="cta">Got it</button></div>
+  <div id="helpKeys"><img src="ui/help.png" alt="W A S D to move. 1 selects the gun: left click sucks chickens, right click shoots. 2 selects the hammer: left click breaks crates. F1 for help, Space to pause. Move the mouse to move the camera."><p>Hold Shift to run. Each shot costs 1 point, so catch a chicken first. Click to close.</p></div>
+  <div id="helpTouch" class="menu"><h2>Help</h2>
+    <p>Drag on the left side to move. Push the stick all the way to run.</p><p>Drag on the right side to turn the camera.</p>
+    <p>Tap Smash next to a crate to break it.</p><p>Hold Suck to catch chickens.</p><p>Tap Shoot to fire a chicken at your rival. Each shot costs 1 point, so catch a chicken first.</p><p>Each button switches to the right weapon by itself.</p><p><b>Tap to close</b></p></div>
+</div>
+
+<div id="end" class="over" hidden>
+  <div id="score" class="card"><span style="top:90px" id="eW"></span><span style="top:150px" id="eR"></span><span style="top:210px" id="eG"></span><span style="top:270px" id="eB"></span><span class="big" style="top:350px" id="eF"></span><span class="big" style="top:430px" id="eC"></span></div>
+  <div id="high" class="card" hidden></div>
+  <div id="again" hidden>
+    <button class="pic" id="bExit" aria-label="Exit"><img src="ui/exit.png" alt=""><img src="ui/exit_over.png" alt=""></button>
+    <button class="pic" id="bRestart" aria-label="Restart"><img src="ui/restart.png" alt=""><img src="ui/restart_over.png" alt=""></button>
+  </div>
+</div>
+<script type="module" src="game.js"></script>
+</body>
+</html>
