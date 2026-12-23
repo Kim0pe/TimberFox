@@ -190,21 +190,22 @@ function addCrate(type) {
 }
 const boxDist = (c, x, y) => Math.hypot(Math.max(Math.abs(x - c.position.x - 6.3) - 31, 0), Math.max(Math.abs(y - c.position.y - 3.5) - 31, 0));
 function breakCrate(c, vol = 1) {
-  const mine = !(S.rival.act === 'hit' && S.rival.goal === c); c.going = true; c.a = 100; fade(c, true); const p = c.position; fx('crate', { p, mine });
+  const mine = !(S.rival.act === 'hit' && S.rival.goal === c); c.going = true; c.a = 100; fade(c, true); const p = c.position, by = (mine ? S.me : S.rival).position, dir = Math.atan2(p.y + 3.5 - by.y, p.x + 6.3 - by.x); // everything flies away from the blow
+  fx('crate', { p, mine, dir });
   if (c.type === 'chicken') {
-    for (let i = int(rnd(4)) + 1; i > 0; i--) { const t = int(rnd(10)); addChicken(t === 0 ? 'black' : t === 1 || t === 9 ? 'gold' : t < 5 ? 'red' : 'white', p.x, p.y, Math.max(0, p.z + 40)); }
-    burst('smoke', p, 60); play('exp', vol);
+    const n = int(rnd(4)) + 1; for (let i = 0; i < n; i++) { const t = int(rnd(10)); addChicken(t === 0 ? 'black' : t === 1 || t === 9 ? 'gold' : t < 5 ? 'red' : 'white', p.x, p.y, p.z + 30, dir + (i - (n - 1) / 2) * .65 + rnd(.4) - .2); }
+    burst('smoke', p, 60, 12); play('exp', vol);
   } else if (c.type === 'power') { addOrb(int(rnd(5)), p); play('exp', vol); }
   else {
-    for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const b = ent(geo.chix[3][20], mat('white_chix'), 1); b.position.copy(p); b.dx = x; b.dy = y; b.top = p.z + 200; S.fly.push(b); }
-    burst('fire', p, 90); play('boobytrap'); fx('trap', { p, safe: S.power === 3 });
+    for (let i = 0; i < 4; i++) { const b = ent(geo.chix[3][20], mat('white_chix'), 1); b.position.set(p.x, p.y, p.z + 30); b.a = 100; b.anim = 0; launch(b, dir + (i + .5) * Math.PI / 2, 130, 350); S.fly.push(b); }
+    burst('fire', p, 90, 15); play('boobytrap'); fx('trap', { p, safe: S.power === 3 });
     if (S.power !== 3) { S.black++; S.total -= 10; }
   }
 }
 
-function addChicken(kind, x, y, z) {
+function addChicken(kind, x, y, z, dir = rnd(TAU)) {
   const k = ent(geo.chix[KIND[kind].uv][20], mat('white_chix'), .8); k.position.set(x, y, z); k.kind = kind; k.a = 0; fade(k, true);
-  Object.assign(k, { mode: 'up', top: z + 75, vx: rnd(1) - .5, vy: rnd(1) - .5, anim: rnd(100), spin: 0, turn: 0, vz: 0 }); S.chix.push(k); turnChicken(k); return k;
+  Object.assign(k, { mode: 'fly', anim: rnd(100), turn: 0 }); launch(k, dir, 110 + rnd(50), 230 + rnd(60)); S.chix.push(k); turnChicken(k); return k;
 }
 function turnChicken(k) { k.dx = rnd(2048) - 1024 < k.position.x ? -1 : 1; k.dy = rnd(2048) - 1024 < k.position.y ? -1 : 1; k.turn = .5 + rnd(1.6); }
 function addOrb(t, p) {
@@ -215,7 +216,7 @@ function addOrb(t, p) {
 const MAXP = 420, parts = [], pg = new THREE.BufferGeometry(), pPos = new Float32Array(MAXP * 3), pA = new Float32Array(MAXP * 2);
 pg.setAttribute('position', new THREE.BufferAttribute(pPos, 3)); pg.setAttribute('info', new THREE.BufferAttribute(pA, 2));
 let puffs;
-function burst(kind, p, n) { fx('burst', { kind, p, n }); for (let i = 0; i < n; i++) parts.push({ x: p.x + rnd(60) - 30, y: p.y + rnd(60) - 30, z: p.z + rnd(40), v: 2 + rnd(2), a: 25, wait: rnd(5), fire: kind === 'fire' ? 1 : 0 }); if (parts.length > MAXP) parts.splice(0, parts.length - MAXP); }
+function burst(kind, p, n, life = 25) { fx('burst', { kind, p, n }); for (let i = 0; i < n; i++) parts.push({ x: p.x + rnd(60) - 30, y: p.y + rnd(60) - 30, z: p.z + rnd(40), v: 2 + rnd(2), a: life, life, wait: rnd(life / 5), fire: kind === 'fire' ? 1 : 0 }); if (parts.length > MAXP) parts.splice(0, parts.length - MAXP); }
 function initParts() {
   puffs = new THREE.Points(pg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { s: { value: tex.smoke }, f: { value: tex.fire }, h: { value: 600 } },
     vertexShader: 'attribute vec2 info; varying vec2 i; uniform float h; void main(){ i=info; vec4 p=modelViewMatrix*vec4(position,1.); gl_PointSize=h*46./-p.z; gl_Position=projectionMatrix*p; }',
@@ -224,7 +225,7 @@ function initParts() {
 }
 function stepParts(t) {
   let n = 0;
-  for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; if (p.wait > 0) { p.wait -= t; continue; } p.z += p.v * t; p.a -= t; if (p.a <= 0) { parts.splice(i, 1); continue; } pPos.set([p.x, p.y, p.z], n * 3); pA.set([p.a / 25 * .55, p.fire], n * 2); n++; }
+  for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; if (p.wait > 0) { p.wait -= t; continue; } p.z += p.v * t; p.a -= t; if (p.a <= 0) { parts.splice(i, 1); continue; } pPos.set([p.x, p.y, p.z], n * 3); pA.set([p.a / p.life * .55, p.fire], n * 2); n++; }
   pg.setDrawRange(0, n); pg.attributes.position.needsUpdate = pg.attributes.info.needsUpdate = true;
 }
 
@@ -343,7 +344,7 @@ function stepWorld(t) {
   const dt = t / TICKS, me = S.me;
   if ((S.spawn += dt) >= 1) { S.spawn = 0; const n = k => S.crates.filter(c => c.type === k).length; if (n('chicken') < 20) addCrate('chicken'); if (n('power') + S.orbs.length < 5) addCrate('power'); if (n('booby') < 2) addCrate('booby'); }
   S.crates = S.crates.filter(c => { if (c.going) { c.a -= 20 * t; fade(c, true); if (c.a <= 0) { drop(c); return false; } } else if (c.a < 100) { c.a += 20 * t; fade(c, c.a < 100); } return true; });
-  S.fly = S.fly.filter(b => { b.position.x += b.dx * 2 * t; b.position.y += b.dy * 2 * t; b.position.z += 10 * t; b.rotation.z += t * .3; b.geometry = geo.chix[3][20 + int(b.position.z / 9 % 20 + 20) % 20]; if (b.position.z > b.top) { drop(b); return false; } return true; });
+  S.fly = S.fly.filter(b => { const p = b.position; flight(b, dt); p.x += b.vx * dt; p.y += b.vy * dt; b.anim = (b.anim + 20 * t) % 100; b.geometry = geo.chix[3][20 + int(b.anim * .2)]; const up = p.z - ground(p.x, p.y) - 15; if (b.vz < 0) { b.a = clamp(up * 2, 0, 100); fade(b, b.a < 100); } if (b.a <= 0) { drop(b); return false; } return true; }); // the trap's four are gone before they land
   for (const k of S.chix) stepChicken(k, t, dt);
   S.orbs = S.orbs.filter(o => {
     o.anim = (o.anim + 2 * t) % 100; o.geometry = geo.orb[int(o.anim * .2)]; const s = o.scale.x + o.grow * .19 * t; if (s <= 3) o.grow = 1; if (s >= 4) o.grow = -1; o.scale.setScalar(clamp(s, 3, 4));
@@ -401,7 +402,7 @@ function stepRival(r, t, dt) {
   const gz = ground(p.x, p.y) + 43; p.z += (gz - p.z) * Math.min(1, t * (gz > p.z ? 2.5 : 1));
 }
 function stepChicken(k, t, dt) {
-  const p = k.position; if (k.a < 100) { k.a += 20 * t; fade(k, k.a < 100); }
+  const p = k.position; if (k.a < 100) { k.a += 40 * t; fade(k, k.a < 100); }
   k.anim = (k.anim + (k.mode === 'walk' ? 12 : 20) * t) % 100; const set = geo.chix[KIND[k.kind].uv];
   if (k.mode === 'walk') {
     k.geometry = set[int(k.anim * .2)]; if (k.pulled > 0) { k.pulled -= dt; k.rotation.z += t * .8; const by = S.me.pull === k ? S.me : S.rival; if (suctionOn && by) k.scale.setScalar(.8 * clamp(dist(k.position, by.position) / 110, .4, 1)); return; }
@@ -411,10 +412,12 @@ function stepChicken(k, t, dt) {
     const g = ground(p.x, p.y) + 15; if (p.z > g + 1) { k.vz -= 6 * t; p.z = Math.max(g, p.z + k.vz * t); } else { p.z = g; k.vz = 0; }
     k.rotation.z += angDiff((Math.atan2(k.dy, k.dx) / RAD + 90) - k.rotation.z / RAD) * RAD * Math.min(1, t * .5); return;
   }
-  k.geometry = set[20 + int(k.anim * .2)];
-  if (k.mode === 'up') { p.z += 2 * t; k.spin += t; k.rotation.z += k.spin * .02 * t; slide(k, k.vx * 2 * t, k.vy * 2 * t, 10); if (p.z >= k.top) k.mode = 'down'; }
-  else { slide(k, k.vx * 8 * t, k.vy * 8 * t, 10); p.z -= 4 * t; if (p.z <= ground(p.x, p.y) + 15) k.mode = 'walk'; }
+  k.geometry = set[20 + int(k.anim * .2)]; flight(k, dt); slide(k, k.vx * dt, k.vy * dt, 10);
+  const g = ground(p.x, p.y) + 15; if (k.vz < 0 && p.z <= g) { p.z = g + 2; k.mode = 'walk'; k.vz = 11; k.dx = Math.sign(k.vx) || 1; k.dy = Math.sign(k.vy) || 1; k.turn = .5 + rnd(1.2); } // lands with a small hop and runs on the way it was going
 }
+// Thrown into the air: straight out from the crate, up and over in an arc. Speeds are units a second; the wings soften the way down.
+function launch(o, dir, out, up) { o.vx = Math.cos(dir) * out; o.vy = Math.sin(dir) * out; o.vz = up; o.rotation.z = dir + Math.PI / 2; }
+function flight(o, dt) { const g = o.vz > 0 ? 760 : 520; o.position.z += o.vz * dt - g * dt * dt / 2; o.vz -= g * dt; }
 function placeCamera() { // 400 units behind, pulled in where a wall or a hill is in the way. Modern has a low fence, so the camera may pass over it.
   const far = modern ? 370 : 400, room = modern ? -330 : 16, gz = modern ? M.height : ground;
   cam.tilt = clamp(cam.tilt, -30, -10); const p = S.me.position, a = cam.pan * RAD, b = cam.tilt * RAD, h = Math.cos(b) * far, up = 40 + Math.sin(-b) * far; let k = 1;
@@ -483,7 +486,7 @@ function stage() { // Modern's menus: the two foxes stand in the meadow among a 
   const [x, y] = best; S.front = y - 40; [[S.me, -38, -84], [S.rival, 38, -96]].forEach(([f, dx, pan]) => { f.position.set(x + dx, y, ground(x + dx, y) + 43); f.pan = pan; f.rotation.z = pan * RAD; f.visible = true; });
   const clear = (o, r) => Math.hypot(o.position.x - x, o.position.y - y) > r && !(Math.abs(o.position.x - x) < 150 && o.position.y < y + 60);
   S.crates = S.crates.filter(c => clear(c, 120) || (drop(c), false)); for (const c of S.crates) { c.a = 100; fade(c, false); } S.trees.forEach((t, i) => { const p = [[-330, 420], [360, 560], [-700, 700]][i]; t.position.set(x + p[0], y + p[1], ground(x + p[0], y + p[1]) - 4); });
-  for (let i = 0; i < 14; i++) { const a = rnd(360) * RAD, d = 130 + rnd(330), k = addChicken(['white', 'red', 'white', 'gold'][i % 4], x + Math.cos(a) * d, Math.max(y - 20, y + 160 + Math.sin(a) * d * .8), 0); k.a = 100; fade(k, false); k.mode = 'walk'; k.position.z = ground(k.position.x, k.position.y) + 15; }
+  for (let i = 0; i < 14; i++) { const a = rnd(360) * RAD, d = 130 + rnd(330), k = addChicken(['white', 'red', 'white', 'gold'][i % 4], x + Math.cos(a) * d, Math.max(y - 20, y + 160 + Math.sin(a) * d * .8), 0); k.a = 100; fade(k, false); k.mode = 'walk'; k.vz = 0; k.position.z = ground(k.position.x, k.position.y) + 15; }
 }
 let lockAt = 0;
 function lock() { if (isTouch) return; lockAt = performance.now(); try { $('view').requestPointerLock?.()?.catch?.(() => {}); } catch {} }
