@@ -18,6 +18,7 @@ GitHub Pages serves the root folder of the `main` branch. Anything merged into `
 - `modern.js`, `modern-ui.js`, `modern.css`: the Modern look (3D scene, menus, in-game display). It draws from the same game state, so both looks share every rule. The choice is saved per browser.
 - `style.css`, `ui/`, `audio/`: the Classic look, with the original panels and sounds converted to png, jpg and mp3.
 - `assets/models-data.json`, `assets/models.json`: fox, chicken, crate, tree, orb and terrain converted from the original .mdl and .hmp files.
-- `tools/`: the Python scripts that did that conversion, kept for reference. They need the original game files, which are not in this repository, and their paths need changing first.
+- `tools/`: the Python scripts that did that conversion, kept for reference. They read the files in `original/`, and their paths need changing first.
 - `lib/`: three.js r188 (MIT licence).
 - `fonts/`: Lilita One and Nunito (SIL Open Font License).
+- `original/`: the 2008 game's own files: .wdl scripts, models, level, artwork and sounds. The web game does not use this folder. The 3D GameStudio engine (`acknex.dll` and its launcher `home18.exe`) and Microsoft's `d3dx9_30.dll` are left out because they belong to other companies, so the game does not start from this folder alone.
