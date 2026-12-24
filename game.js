@@ -2,6 +2,7 @@
 // World units and the Z-up axes are the original ones. "Ticks" are the engine's 1/16 second.
 import * as THREE from './lib/three.module.js';
 import { createModern } from './modern.js';
+import { ANIME } from './anime.js';
 import { createModernUI } from './modern-ui.js';
 import { rivalMark, rivalTag } from './radar.js';
 const $ = id => document.getElementById(id), rnd = n => Math.random() * n, int = Math.trunc;
@@ -33,19 +34,32 @@ scene.add(sun, sun.target);
 const FOG = new THREE.Fog(0x8d9196, 100, 900), CLEAR = new THREE.Color(0x86c5f5);
 scene.background = CLEAR;
 
-/* ---------- Classic or Modern look ---------- */
-// Both run the same game. Classic draws the original models; Modern hides them and draws its own scene from the same state.
-let modern = true, M = null, U = null; try { modern = localStorage.getItem('timberfox.look') !== 'classic'; } catch {}
+/* ---------- Classic, Modern or Anime look ---------- */
+// All run the same game. Classic draws the original models; Modern and Anime hide them and draw their own scene from the same state.
+// `modern` is true for both of the new looks, because they share their menus, display and scene code.
+const LOOKS = {
+  classic: { hemi: [0xdcefff, 0x6f7a55, 2.1], sun: [0xfff0d0, 2.4], tone: THREE.NoToneMapping, radius: 1, bias: 1.5 },
+  modern: { hemi: [0xe6f3ff, 0x9fb06a, 1.9], sun: [0xfff1d8, 2.7], tone: THREE.NeutralToneMapping, radius: 3, bias: 2.5 },
+  anime: { hemi: [0xf0e6ff, 0xcdbcf0, 2.15], sun: [0xfff3dc, 1.35], tone: THREE.NoToneMapping, radius: 1, bias: 2.5, style: ANIME, fonts: ['40px "Reggae One"', ['40px "Reggae One"', 'ドカン']] } };
+let chosen = 'modern', modern = true, M = null, U = null, ready = false; try { const k = localStorage.getItem('timberfox.look'); if (Object.hasOwn(LOOKS, k)) chosen = k; } catch {}
 const classic = new THREE.Group(); scene.add(classic); // the original's scenery
+const built = {}; // the scene and menus of each new look, made the first time it is chosen
 const fx = (type, d) => { if (modern && M && inGame()) { M.fx[type]?.(d); U.fx(type, d); } };
 const inGame = () => state === 'play' || state === 'end', inMenu = () => ['title', 'player', 'story'].includes(state);
 const setFog = blind => { scene.fog = modern && M ? (blind ? M.mist : M.fog) : blind ? FOG : null; };
-function setLook(on) {
-  modern = on; try { localStorage.setItem('timberfox.look', on ? 'modern' : 'classic'); } catch {}
-  document.documentElement.classList.toggle('modern', on); $('lkClassic').setAttribute('aria-checked', !on); $('lkModern').setAttribute('aria-checked', on);
-  if (!M) return;
-  M.root.visible = on; classic.visible = group.visible = puffs.visible = world.sky.visible = !on; renderer.toneMapping = on ? THREE.NeutralToneMapping : THREE.NoToneMapping;
-  hemi.color.set(on ? 0xe6f3ff : 0xdcefff); hemi.groundColor.set(on ? 0x9fb06a : 0x6f7a55); hemi.intensity = on ? 1.9 : 2.1; sun.color.set(on ? 0xfff1d8 : 0xfff0d0); sun.intensity = on ? 2.7 : 2.4; sun.shadow.radius = on ? 3 : 1; sun.shadow.normalBias = on ? 2.5 : 1.5;
+const inTime = (jobs, ms) => Promise.race([Promise.all(jobs), new Promise(f => setTimeout(f, ms))]).catch(() => {});
+async function setLook(name) {
+  chosen = name; modern = name !== 'classic'; try { localStorage.setItem('timberfox.look', name); } catch {}
+  for (const b of $('look').children) { const on = b.dataset.look === name; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; }
+  const L = LOOKS[name], root = document.documentElement; if (!ready) { root.classList.toggle('modern', modern); root.classList.toggle('anime', name === 'anime'); return; }
+  if (modern && !built[name]) { // let the choice show first, then build
+    const busy = on => { $('look').toggleAttribute('aria-busy', on); $('screens').inert = $('mScreens').inert = on; }; busy(true); await Promise.all([inTime((L.fonts ?? []).map(f => document.fonts.load(...[f].flat())), 2500), new Promise(f => setTimeout(f, 40))]); busy(false); if (chosen !== name) return;
+    if (!built[name]) { renderer.toneMapping = L.tone; const m = createModern({ scene, renderer, ground, room: ROOM, HS, HX, isTouch, boxDist, style: L.style }); built[name] = { M: m, U: createModernUI({ M: m, POWER, ROOM, isTouch, camera, vec: new THREE.Vector3() }) }; }
+  }
+  root.classList.toggle('modern', modern); root.classList.toggle('anime', name === 'anime');
+  if (modern) { ({ M, U } = built[name]); U.dress(); } for (const k in built) built[k].M.root.visible = k === name;
+  classic.visible = group.visible = puffs.visible = world.sky.visible = !modern; renderer.toneMapping = L.tone;
+  hemi.color.set(L.hemi[0]); hemi.groundColor.set(L.hemi[1]); hemi.intensity = L.hemi[2]; sun.color.set(L.sun[0]); sun.intensity = L.sun[1]; sun.shadow.radius = L.radius; sun.shadow.normalBias = L.bias;
   layout(); go('title');
 }
 
@@ -510,8 +524,8 @@ $('high').onclick = () => { show('high', false); show('again'); };
 $('bExit').onclick = () => go('title'); $('bRestart').onclick = () => go('player');
 $('bStart').onclick = () => go('player'); $('bP1').onclick = () => { mode = 1; go('story'); }; $('bP2').onclick = () => { mode = 2; go('story'); };
 const begin = () => { if (modern) { M.begin(); U.begin(mode); } newGame(mode); go('play'); if (modern) say('GO!', .9); song('chicken_dance', .6); lock(); };
-$('lkClassic').onclick = () => setLook(false); $('lkModern').onclick = () => setLook(true);
-$('look').onkeydown = e => { if (/^Arrow/.test(e.code)) { e.preventDefault(); setLook(!modern); $(modern ? 'lkModern' : 'lkClassic').focus(); } };
+for (const b of $('look').children) b.onclick = () => setLook(b.dataset.look);
+$('look').onkeydown = e => { if (/^Arrow/.test(e.code)) { e.preventDefault(); const all = [...$('look').children], n = all.length, b = all[(all.findIndex(q => q.dataset.look === chosen) + (/Right|Down/.test(e.code) ? 1 : n - 1)) % n]; setLook(b.dataset.look); b.focus(); } };
 $('mPlay').onclick = () => go('player'); $('mBack').onclick = $('mMenu').onclick = () => go('title'); $('mBack2').onclick = () => go('player'); $('mHelp').onclick = () => help(true); $('mGo').onclick = $('mAgain').onclick = () => begin(); $('mPause').onclick = () => pause();
 for (const n of [1, 2]) { const b = $('mP' + n); b.onclick = () => { mode = n; go('story'); }; b.onmouseenter = b.onfocus = () => { if (state === 'player') M?.setFocus(n); }; b.onmouseleave = b.onblur = () => { if (state === 'player') M?.setFocus(0); }; }
 $('mGun').onclick = () => setWeapon('gun'); $('mMal').onclick = () => setWeapon('mallet');
@@ -576,8 +590,8 @@ function frame(now) {
   if (S && (modern || ['play', 'pause', 'end'].includes(state))) renderer.render(scene, camera);
 }
 $('sTitle').classList.add('wait'); layout(); go('title');
-setLook(modern);
+setLook(chosen);
 load().then(async () => {
   initParts(); try { await Promise.race([Promise.all([document.fonts.load('40px "Lilita One"'), document.fonts.load('800 20px Nunito')]), new Promise(f => setTimeout(f, 2500))]); } catch {}
-  M = createModern({ scene, renderer, ground, room: ROOM, HS, HX, isTouch, boxDist }); U = createModernUI({ M, POWER, ROOM, isTouch, camera, vec: new THREE.Vector3() }); setLook(modern); document.documentElement.classList.add('ready'); $('sTitle').classList.remove('wait'); renderer.setAnimationLoop(frame); window.TF = { setLook, get modern() { return modern; }, get M() { return M; }, scene, camera, suction, addChicken, get S() { return S; }, cam, ptr, keys, step, begin, go, finish, breakCrate, addOrb, frame, renderer, get state() { return state; } }; })
+  ready = true; await setLook(chosen); document.documentElement.classList.add('ready'); $('sTitle').classList.remove('wait'); renderer.setAnimationLoop(frame); window.TF = { setLook, get look() { return chosen; }, get M() { return M; }, scene, camera, suction, addChicken, get S() { return S; }, cam, ptr, keys, step, begin, go, finish, breakCrate, addOrb, frame, renderer, get state() { return state; } }; })
   .catch(e => { console.error(e); $('load').textContent = $('mLoad').textContent = 'The game could not load. Please refresh the page.'; });

@@ -1,0 +1,47 @@
+/* The Anime look: manga ink, flat colours and slanted panels on top of modern.css. Everything is under .anime. */
+@font-face{font-family:"Reggae One";src:url(fonts/ReggaeOne.woff2) format("woff2");font-display:swap;unicode-range:U+20-2C,U+2E-7E,U+D7}
+@font-face{font-family:"Reggae One";src:url(fonts/ReggaeOne-kana.woff2) format("woff2");font-display:swap;unicode-range:U+30A1-30FC,U+FF01}
+.anime{--ink:#24143a;--sun:#ffd91f;--fire:#ff3b4e;--cream:#fffdf7;--big:"Reggae One","Lilita One","Arial Black",sans-serif;--line:3px solid var(--ink);--drop:4px 4px 0 var(--ink)}
+.anime #look{background:#fff;border:var(--line);box-shadow:var(--drop);border-radius:14px}.anime #look button{color:var(--ink);border-radius:9px}.anime #look [aria-checked=true]{background:var(--fire);color:#fff}
+
+/* menus */
+.anime .logo{color:#fff;-webkit-text-stroke:.13em var(--ink);filter:drop-shadow(.05em .06em 0 var(--fire));transform:rotate(-5deg) skewX(-6deg);transform-origin:0 100%;letter-spacing:0;line-height:.95}
+.anime .logo span+span{color:var(--sun)}
+.anime .logo i{display:block;width:max-content;margin:.5em 0 0 .1em;padding:.3em .7em;font:400 .2em/1 var(--big);letter-spacing:.12em;color:#fff;background:var(--fire);border:.13em solid var(--ink);-webkit-text-stroke:0}
+.anime #mTitle p{background:#fff;border:var(--line);border-radius:12px}
+.anime .cta,.anime .alt{border:var(--line);border-radius:12px;box-shadow:var(--drop)!important;font-size:23px}
+.anime .cta{background:var(--fire)!important;color:#fff!important}.anime .alt{background:#fff;font-size:18px}
+.anime .cta:active,.anime .alt:active,.anime .cards button:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)!important}
+.anime .cards button{border:4px solid var(--ink);border-radius:16px;box-shadow:6px 6px 0 var(--ink);transform:skewX(-5deg)}.anime .cards button:hover{transform:skewX(-5deg) translateY(-4px)}
+.anime #mP1,.anime #mP2{background-image:radial-gradient(#ffffff38 26%,#0000 28%);background-size:11px 11px}.anime #mP1{background-color:#d8450a}.anime #mP2{background-color:#4a3b9c}
+.anime .cards b{font-size:30px}.anime #mBack{background:#fff;border:var(--line);border-radius:12px}
+.anime .sheet,.anime .menu{border:4px solid var(--ink);border-radius:18px;box-shadow:7px 7px 0 var(--ink);background:var(--cream) radial-gradient(#ff3b4e1c 24%,#0000 26%) 0 0/12px 12px}
+.anime .sheet h2,.anime .menu h2{font-size:29px}
+.anime #mStory i{border:var(--line);border-radius:12px}.anime .a1{background:#c2560c}.anime .a2{background:#0b7f8f}.anime .a3{background:#5a35d6}
+.anime .worth{background:#fff;border:var(--line);border-radius:12px}
+.anime.port #mStory .sheet{border-radius:22px 22px 0 0;border-width:4px 0 0;box-shadow:none}
+.anime #paused .menu button{background:#fff;border:var(--line);border-radius:12px;box-shadow:3px 3px 0 var(--ink)}.anime #paused #pResume{background:var(--fire);color:#fff;font-size:21px}
+.anime .over{background:#24143a80}
+.anime #helpModern dt{font-size:17px}
+
+/* in-game display */
+.anime #mBoard .side{background:#fff;border:var(--line);border-radius:14px 0 0 14px;box-shadow:var(--drop)}.anime #mBoard .him{border-radius:0 14px 14px 0}
+.anime #mBoard .side b{font-size:24px}.anime #mClock{border:var(--line);box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ink)}.anime #mClock b{font-size:22px}.anime #mClock.low{background:#d0142f}
+.anime #mLead{border:var(--line);height:13px;margin-top:4px;background:#4a3b9c}.anime #mLead i{background:#ff8526}.anime #mBoard[data-me="2"] #mLead{background:#ff8526}.anime #mBoard[data-me="2"] #mLead i{background:#4a3b9c}
+.anime #mBag span,.anime .tally span{background:#fff;border:2.5px solid var(--ink);border-radius:12px;font-size:18px}
+.anime .round{background:#fff;border:var(--line);border-radius:14px;box-shadow:var(--drop)}
+.anime #mMap{filter:drop-shadow(0 0 0 var(--ink)) drop-shadow(3px 4px 0 var(--ink))}.anime #mTag{background:var(--ink);border-radius:8px;box-shadow:none}
+.anime #mPow{background:#fff;border:var(--line);border-radius:14px;box-shadow:var(--drop)}.anime #mPow b{font-size:17px}
+.anime #mBar button{background:#fff;border:var(--line);border-radius:14px;box-shadow:var(--drop)}.anime #mBar .sel{background:var(--sun);border-color:var(--ink)}
+.anime #mPops span{font-size:34px}.anime #mPops .gold{font-size:44px}.anime #mPops .bad{color:#ff5a70;font-size:42px}.anime #mPops .fly{border:var(--line)}
+.anime #mWord{font-size:clamp(34px,6.4vmin,70px);-webkit-text-stroke:.2em var(--ink);transform:rotate(-3deg)}
+.anime #touch button{border:4px solid var(--ink);box-shadow:4px 5px 0 var(--ink)}.anime #touch button.sel{box-shadow:0 0 0 4px var(--sun),4px 6px 0 4px var(--ink)}.anime #touch button.dn{transform:translate(3px,4px) scale(.95);box-shadow:0 0 0 6px #fff}
+.anime #bSmash{background:#c2560cf2!important}.anime #bSuck{background:#0b7f8ff2!important}.anime #bShoot{background:#5a35d6f2!important}
+.anime #stick{border:4px solid var(--ink)!important;background:#ffffff59!important}.anime #stick i{border:var(--line);box-shadow:none!important}
+
+/* tall phones */
+.anime.port .logo{font-size:min(20.5vw,100px)}.anime.port .logo i{margin-top:.35em}.anime.port #mTitle{gap:12px;padding-top:calc(var(--st) + 74px)!important}.anime.port #mTitle p{font-size:15px;padding:4px 14px}
+/* result */
+.anime #mEnd h2{font-size:38px;color:#d0142f}.anime #mEnd.lose h2{color:#4a3b9c}.anime .duel b{font-size:36px}.anime .duel canvas{border:var(--line)}
+.anime #mEnd .cta,.anime #mEnd .alt{font-size:18px}.anime .best li{background:#fff;border:2px solid var(--ink);border-radius:9px}.anime .best .new{background:var(--sun)}
+@media(max-height:480px){.anime .logo{font-size:min(21vh,80px)}.anime #mTitle p:not(#mLoad){display:none}.anime #look{left:auto;right:var(--sr);transform:none}.anime .cta{font-size:20px}.anime .sheet h2,.anime .menu h2{font-size:23px}.anime #mEnd h2{font-size:28px}.anime .duel b{font-size:26px}.anime .cards b{font-size:24px}}

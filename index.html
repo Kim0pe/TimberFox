@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>TimberFox</title>
-<meta name="claude:search" content="TimberFox, a 3D chicken-catching action game played in the browser. You steer a fox around a walled meadow, smash crates with a mallet, vacuum up the chickens and outscore the rival black fox before 200 seconds run out. Choose the Classic look or a smoother Modern one. Works with keyboard and mouse or touch. Web version of a 2008 3D GameStudio game.">
+<meta name="claude:search" content="TimberFox, a 3D chicken-catching action game played in the browser. You steer a fox around a walled meadow, smash crates with a mallet, vacuum up the chickens and outscore the rival black fox before 200 seconds run out. Choose the Classic look, a smoother Modern one or a Japanese Anime one. Works with keyboard and mouse or touch. Web version of a 2008 3D GameStudio game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="modern.css">
+<link rel="stylesheet" href="anime.css">
 </head>
 <body>
 <canvas id="view"></canvas>
@@ -63,12 +64,12 @@
 </div>
 
 
-<!-- Classic or Modern, chosen before the player -->
+<!-- The look, chosen before the player -->
 <div id="look" role="radiogroup" aria-label="Look of the game" hidden>
-  <button role="radio" id="lkClassic" aria-checked="false">Classic</button><button role="radio" id="lkModern" aria-checked="false">Modern</button>
+  <button role="radio" data-look="classic" aria-checked="false">Classic</button><button role="radio" data-look="modern" aria-checked="false">Modern</button><button role="radio" data-look="anime" aria-checked="false">Anime</button>
 </div>
 
-<!-- Modern look: in-game display -->
+<!-- Modern and Anime looks: in-game display -->
 <div id="mHud" hidden>
   <button id="mPause" class="round" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
   <div id="mBoard">
@@ -85,9 +86,9 @@
   <div id="mWord"></div>
 </div>
 
-<!-- Modern look: menus over the live 3D scene -->
+<!-- Modern and Anime looks: menus over the live 3D scene -->
 <div id="mScreens" hidden>
-  <section id="mTitle"><h1 class="logo"><span>Timber</span><span>Fox</span></h1><p>Catch more chickens than your rival</p><p id="mLoad">Loading…</p>
+  <section id="mTitle"><h1 class="logo"><span>Timber</span><span>Fox</span><i lang="ja" aria-hidden="true">ティンバーフォックス</i></h1><p>Catch more chickens than your rival</p><p id="mLoad">Loading…</p>
     <div class="acts"><button id="mPlay" class="cta">Play</button><button id="mHelp" class="alt">How to play</button></div></section>
   <section id="mPlayer"><h2>Choose your fox</h2>
     <div class="cards"><button id="mP1"><small>Player 1</small><b>Fedor</b><span>Kind and upright</span></button><button id="mP2"><small>Player 2</small><b>Bedros</b><span>Sly and cunning</span></button></div><button id="mBack" class="link">Back</button></section>
