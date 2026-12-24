@@ -3,11 +3,11 @@
 @font-face{font-family:Nunito;src:url(fonts/Nunito.woff2) format("woff2");font-weight:700 900;font-display:swap}
 :root{--ink:#1c2b4a;--sky:#2b8cff;--sun:#ffc62e;--fire:#ff6a2b;--cream:#fffaf0;--big:"Lilita One","Arial Rounded MT Bold","Arial Black",sans-serif;--sl:max(14px,env(safe-area-inset-left));--sr:max(14px,env(safe-area-inset-right));--st:max(12px,env(safe-area-inset-top));--sb:max(16px,env(safe-area-inset-bottom))}
 
-/* the choice, shown on both title screens */
+/* the choice, shown on every title screen */
 #look{position:fixed;z-index:8;top:var(--st);left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:5px;border-radius:99px;background:#0d1a33cc;box-shadow:0 4px 14px #0005;font:800 16px/1 Nunito,Arial,sans-serif}
-#look button{min-width:104px;min-height:44px;padding:0 18px;border-radius:99px;color:#fff}
+#look button{min-width:94px;min-height:44px;padding:0 14px;border-radius:99px;color:#fff}
 #look [aria-checked=true]{background:var(--sun);color:#3a2300}
-html:not(.ready) #look{visibility:hidden}
+html:not(.ready) #look{visibility:hidden}#look[aria-busy] [aria-checked=true]{animation:beat .7s infinite}
 
 .modern body{background:#bfe8ff;font:700 16px/1.35 Nunito,"Avenir Next",Arial,sans-serif;color:var(--ink)}
 .modern button:focus-visible{outline:4px solid #fff;outline-offset:3px}
@@ -26,7 +26,7 @@ html:not(.ready) #look{visibility:hidden}
 html[data-state=title] #mTitle,html[data-state=player] #mPlayer,html[data-state=story] #mStory{display:flex}
 html:not(.ready).modern #mTitle .acts{display:none}html:not(.ready).modern #view{visibility:hidden}.ready #mLoad{display:none}
 .logo{font:400 clamp(64px,10vw,128px)/.82 var(--big);color:#fff;letter-spacing:-.01em;-webkit-text-stroke:.14em var(--ink);paint-order:stroke fill;filter:drop-shadow(0 .07em 0 var(--ink))}
-.logo span{display:block}.logo span+span{color:var(--sun);margin-left:.5em}
+.logo span{display:block}.logo i{display:none}.logo span+span{color:var(--sun);margin-left:.5em}
 #mTitle{flex-direction:column;justify-content:center;align-items:flex-start;gap:18px;padding-left:max(7vw,var(--sl))!important}
 #mTitle p{font-size:clamp(18px,1.7vw,23px);font-weight:900;color:var(--ink);background:#ffffffd9;border-radius:99px;padding:7px 18px}
 .acts{display:flex;gap:12px;flex-wrap:wrap}

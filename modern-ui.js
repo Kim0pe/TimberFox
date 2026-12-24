@@ -1,4 +1,4 @@
-// Menus, in-game display and result card of the Modern look. It reads the game's state and never changes the rules.
+// Menus, in-game display and result card of the Modern and Anime looks (each has its own pictures). It reads the game's state and never changes the rules.
 import { icon, ORB } from './modern.js';
 import { rivalMark, rivalTag } from './radar.js';
 const $ = id => document.getElementById(id), TAU = Math.PI * 2, RAD = Math.PI / 180;
@@ -6,10 +6,10 @@ const NAME = { 1: 'Fedor', 2: 'Bedros' }, FACE = { 1: 'fox', 2: 'blackfox' }, HE
 export function createModernUI({ M, POWER, ROOM, isTouch, camera, vec }) {
   const pics = {}, pic = (what, bg) => { const k = what + bg; if (!pics[k]) { const c = pics[k] = document.createElement('canvas'); c.width = c.height = 160; M.portrait(c, what, bg); } return pics[k]; };
   const paint = (c, what, bg) => { c.width = c.height = 160; c.getContext('2d').drawImage(pic(what, bg), 0, 0); };
-  for (const c of document.querySelectorAll('canvas[data-pic]')) paint(c, c.dataset.pic, c.dataset.bg);
+  const dress = () => { for (const c of document.querySelectorAll('canvas[data-pic]')) paint(c, c.dataset.pic, c.dataset.bg); }; dress();
   const shown = {}, put = (id, v) => { if (shown[id] === v) return false; shown[id] = v; $(id).textContent = v; return true; };
   const bump = e => { e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); };
-  const map = $('mMap'), mc = map.getContext('2d'), ring = $('mRing'), LEN = 2 * Math.PI * 27; ring.style.strokeDasharray = LEN; mc.scale(2, 2); // drawn as 240 x 240, twice as sharp
+  const map = $('mMap'), mc = map.getContext('2d'), ring = $('mRing'), LEN = 2 * Math.PI * 27; ring.style.strokeDasharray = LEN; mc.setTransform(2, 0, 0, 2, 0, 0); // drawn as 240 x 240, twice as sharp
   const pops = []; let mode = 1, power = 0, ghost = 0;
   function pop(p, text, cls) { if (pops.length > 14) pops.shift().e.remove(); const e = document.createElement('span'); e.textContent = text; e.className = cls; $('mPops').append(e); pops.push({ e, x: p.x, y: p.y, z: p.z + 40 + M.height(p.x, p.y) * 0, t: 0 }); }
   const fly = (kind, p) => { // the caught chicken flies to its counter
@@ -17,6 +17,7 @@ export function createModernUI({ M, POWER, ROOM, isTouch, camera, vec }) {
     const a = c.animate([{ transform: `translate(${x - 26}px,${y - 26}px) scale(1.1)`, opacity: 1 }, { transform: `translate(${(x + b.left) / 2 - 26}px,${Math.min(y, b.top) - 50}px) scale(1)`, opacity: 1, offset: .5 }, { transform: `translate(${b.left + 14 - 26}px,${b.top + 14 - 26}px) scale(.5)`, opacity: .6 }], { duration: 480, easing: 'ease-in' }); a.onfinish = a.oncancel = () => { c.remove(); bump($('mBag_' + kind)); };
   };
   return {
+    dress, // puts this look's pictures back into the shared menus
     begin(m) { mode = m; for (const k in shown) delete shown[k]; for (const p of pops.splice(0)) p.e.remove(); $('mPops').replaceChildren(); paint($('mFaceMe'), FACE[m], m === 1 ? '#ffd9a6' : '#c9cdf2'); paint($('mFaceHim'), FACE[3 - m], m === 1 ? '#c9cdf2' : '#ffd9a6'); $('mHimName').textContent = NAME[3 - m]; $('mBoard').dataset.me = m; power = 0; },
     how(m) { $('mHowTitle').textContent = 'You are ' + NAME[m]; $('mHowText').textContent = m === 1 ? 'The harvest failed, and your brother Bedros is stealing the chickens of Chixland. Score more than he does before the time runs out.' : 'The harvest failed, and Foxville needs chickens. Score more than your brother Fedor does before the time runs out.'; for (const e of document.querySelectorAll('.mFoe')) e.textContent = NAME[3 - m]; },
     fx(type, d) {
