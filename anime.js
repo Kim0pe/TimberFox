@@ -75,7 +75,7 @@ function foxParts(name) {
   const tufts = side => [[spike, pale, [3, 21.5 * side, 13], [4.5, 5, 15], [-1.95 * side, 0, 0], .3], [spike, pale, [3, 19 * side, 7], [4, 4.5, 12], [-2.25 * side, 0, 0], .3]];
   const head = bake([S, k.fur, [0, 0, 19], [20, 22.5, 18.5]], [S, k.face, [15.5, 0, 10.2], [10.5, 7.6, 5.6], undefined, .45], [s, INK, [25.4, 0, 13], [2.6, 3.3, 2.4], undefined, 1], ...ears(1), ...ears(-1), ...tufts(1), ...tufts(-1),
     ...[[0, 0, 17, 1.0], [1, 6.5, 14, .8], [-1, -6.5, 14, .8]].map(([a, y, l, t]) => [spike, k.deep, [9 - Math.abs(a) * 2, y, 38.5], [4.2, 4.6, l], [-a * .5, t, 0], .2])); // a drawn-hair fringe
-  const torso = bake([ball(small ? 72 : 110, small ? 44 : 64), p => p.x - Math.abs(p.y) * .62 > 5.2 ? pale : p.x - Math.abs(p.y) * .62 > 3.2 ? C(k.trim) : p.z < 11.5 ? C(k.trim) : coat, [0, 0, 25], [13.5, 14.4, 17]], // a festival coat, open at the front
+  const torso = bake([ball(small ? 72 : 110, small ? 44 : 64), p => { const open = p.z < 21 ? 0 : p.x - Math.abs(p.y) * .62; return open > 5.2 ? pale : open > 3.2 ? C(k.trim) : coat; }, [0, 0, 25], [13.5, 14.4, 17]], // a festival coat, open above the belt
     [new THREE.TorusGeometry(13.4, 2.4, 8, 32), k.trim, [0, 0, 21], [1, 1.06, 1.3]], [s, k.trim, [13, 3.5, 21], [3, 4.6, 3]], [s, k.trim, [13, -3.5, 21], [3, 4.6, 3]],
     [new THREE.TorusGeometry(11.4, 4.8, 12, 32), k.scarf, [0, 0, 39.5], [1, 1.05, .9]],
     [roundBox(15, 21, 24, 6, 3), k.tank, [-18, 0, 28]], [new THREE.TorusGeometry(7, 1.3, 8, 24), 0xffffff, [-25.7, 0, 29], 1, [0, Math.PI / 2, 0], 1], [s, k.scarf, [-25.2, 0, 29], [1.6, 4.6, 4.6], undefined, 1], [rod(3, 3, 7), 0x4a4670, [-18, 0, 42]], [s, 0x4a4670, [-18, 0, 45.5], [4.5, 4.5, 2.4]]);
